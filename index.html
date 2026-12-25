@@ -2014,5 +2014,17 @@ window.TR={get answer(){return answer},set answer(v){answer=v},get party(){retur
     }catch(e){list.textContent="Couldn't load the notes."}};
 })();
 </script>
+<script>
+/* phones: the strip behind Safari's bottom bar takes the colour of the painting's foreground (meadow by day, dusk at night) instead of a flat page colour */
+(()=>{if(!matchMedia("(hover:none) and (pointer:coarse)").matches)return;
+  const day=[112,112,72],night=[58,48,48],root=document.documentElement;let raf=0;
+  const paint=()=>{raf=0;const inv=document.getElementById("invite");let k=0;
+    if(inv&&inv.classList.contains("show")){const n=document.querySelector("#sceneCity canvas.night");k=n?parseFloat(n.style.opacity)||0:0}
+    const c=day.map((d,i)=>Math.round(d+(night[i]-d)*k));const col="rgb("+c.join(",")+")";
+    root.style.backgroundColor=col;document.body.style.backgroundColor=col};
+  const q=()=>{if(!raf)raf=requestAnimationFrame(paint)};
+  addEventListener("scroll",q,{passive:true});addEventListener("resize",q);setInterval(q,800);paint();
+})();
+</script>
 </body>
 </html>
