@@ -309,6 +309,10 @@ h2.t em{color:var(--wine)}
 .blur .row{filter:blur(6px);opacity:.5}
 .det-seal{width:72px;margin:0 auto 8px}
 .det-seal svg{width:100%;height:auto;overflow:visible;filter:drop-shadow(0 3px 4px rgba(70,15,20,.35))}
+#panelSeal{max-height:110px;transition:max-height .8s cubic-bezier(.4,0,.2,1),margin .8s cubic-bezier(.4,0,.2,1),opacity .5s}
+#panelSeal.gone{max-height:0;margin-top:0;margin-bottom:0;opacity:0;pointer-events:none}
+#rows .row{transition:filter .9s ease,opacity .9s ease}
+#rows .row:nth-child(2){transition-delay:.08s}#rows .row:nth-child(3){transition-delay:.16s}#rows .row:nth-child(4){transition-delay:.24s}#rows .row:nth-child(5){transition-delay:.32s}#rows .row:nth-child(6){transition-delay:.4s}
 
 /* rsvp */
 .dots{display:flex;gap:6px;justify-content:center;margin-bottom:22px}
@@ -1635,12 +1639,13 @@ function openDetails(breakNow){
   $("#rows").innerHTML=CONFIG.details.map(([k,v])=>`<div class="row"><div class="k">${k}</div><div>${yes?v:"•••• •••••• •••"}</div></div>`).join("");
   $("#detLocked").classList.toggle("hidden",yes);
   $("#rows").classList.toggle("blur",!yes||!!breakNow);
-  ps.classList.toggle("broken",yes&&!breakNow); ps.style.display=(yes&&!breakNow)?"none":"";
+  ps.classList.remove("gone");ps.classList.toggle("broken",yes&&!breakNow); ps.style.display=(yes&&!breakNow)?"none":"";
   show("#ovDetails");
   if(yes&&breakNow){
-    setTimeout(()=>{ps.classList.add("broken");const[x,y]=center(ps);crumbs(x,y,18);buzz(18);chime()},550);
-    setTimeout(()=>{$("#rows").classList.remove("blur")},1100);
-    setTimeout(()=>{ps.style.display="none"},1500);
+    /* wait for the card to settle, crack the seal, let the details come into focus, then fold the seal's space away */
+    setTimeout(()=>{ps.classList.add("broken");const[x,y]=center(ps);crumbs(x,y,18);buzz(18);chime()},700);
+    setTimeout(()=>{$("#rows").classList.remove("blur")},1150);
+    setTimeout(()=>{ps.classList.add("gone")},1500);
   }
 }
 
