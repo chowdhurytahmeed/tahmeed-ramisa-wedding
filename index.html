@@ -518,6 +518,26 @@ svg text{font-size-adjust:none}
 .count div{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:rgba(255,255,255,.08)}
 #stage,#tableFoot,#footIn{will-change:opacity,transform}
 .bgstick canvas{will-change:opacity;transform:translateZ(0)}
+/* phones only: pop-up cards fit the visible screen, scroll inside, and use roomier spacing */
+@media (hover:none) and (pointer:coarse){
+  .ov{padding:10px;align-items:center}
+  .ov .panel{max-height:calc(100vh - 20px);max-height:calc(100dvh - 20px);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y}
+  .ov .panel.pad,.ov .pad{padding:34px 18px 26px}
+  .ov h2.t{font-size:30px}
+  .ov .sub{font-size:15px;margin:6px 0 16px}
+  #ovRsvp .who{gap:7px;margin:12px 0 8px}
+  #ovRsvp .who label,#ovRsvp .none{font-size:16px;padding:10px 14px;gap:10px}
+  #ovRsvp .none{font-size:15px;margin:2px 0 12px}
+  #ovRsvp .who input,#ovRsvp .none input{width:18px;height:18px}
+  .ov .btn{font-size:14px}
+  .ov .f input,.ov .f textarea{font-size:16px}
+  .row{grid-template-columns:1fr;gap:2px;padding:11px 0;font-size:15.5px;line-height:1.45}
+  .row .k{font-size:11.5px;padding-top:0}
+  #panelSeal{min-height:56px}
+  .det-seal{width:56px}
+  #panelSeal .det-orn span{font-size:24px}
+  #panelSeal .det-orn i{width:32px}
+}
 /* phones only: fill the whole screen even after the browser bar shrinks away, and never show a pale strip below the countdown */
 @media (hover:none) and (pointer:coarse){
   .bgstick{height:100lvh;margin-bottom:-100lvh}
@@ -1827,6 +1847,20 @@ window.TR={get answer(){return answer},set answer(v){answer=v},get party(){retur
   if(!all[code]){try{code=localStorage.getItem("tr_group")||""}catch(e){code=""}}
   if(all[code]){G={code,...all[code]};try{localStorage.setItem("tr_group",code)}catch(e){}}
   window.TR_GROUP=G;
+  /* cross-device: look up this family's latest reply from the RSVP sheet (Google Apps Script web app), so it shows on any phone or laptop */
+  const SYNC_URL="";
+  if(G&&SYNC_URL&&!/claude/.test(location.hostname)){
+    fetch(SYNC_URL+"?g="+encodeURIComponent(G.code)).then(x=>x.json()).then(d=>{
+      if(!d||!d.found)return;
+      let local=null;try{local=JSON.parse(localStorage.getItem("tr_rsvp_"+G.code)||"null")}catch(e){}
+      const at=new Date(d.at||0).toISOString();if(local&&local.at&&local.at>=at)return;
+      const yes=String(d.attending).toLowerCase()==="yes";
+      let guests=[];if(yes){guests=/^Party of/.test(d.guests||"")?Array.from({length:+d.count||1},(_,i)=>i?"Guest "+(i+1):G.s.replace(/ & Family$/,"")):String(d.guests||"").split(", ").filter(Boolean)}
+      const r={name:G.s,email:"",attending:yes?"yes":"no",party:yes?(+d.count||guests.length):0,guests,note:d.message&&d.message!=="-"?d.message:"",group:G.code,at};
+      try{localStorage.setItem("tr_rsvp_"+G.code,JSON.stringify(r));localStorage.setItem("tr_rsvp",JSON.stringify(r))}catch(e){}
+      try{TR.syncState()}catch(e){}
+    }).catch(()=>{});
+  }
   const q=s=>document.querySelector(s);
   /* ---- greeting above the envelope ---- */
   if(G){const t=q("#intro .intro-text");if(t){const l=t.querySelector(".label"),h=t.querySelector("h1"),p=t.querySelector("p");
