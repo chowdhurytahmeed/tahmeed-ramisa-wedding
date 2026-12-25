@@ -1848,7 +1848,7 @@ window.TR={get answer(){return answer},set answer(v){answer=v},get party(){retur
   if(all[code]){G={code,...all[code]};try{localStorage.setItem("tr_group",code)}catch(e){}}
   window.TR_GROUP=G;
   /* cross-device: look up this family's latest reply from the RSVP sheet (Google Apps Script web app), so it shows on any phone or laptop */
-  const SYNC_URL="";
+  const SYNC_URL="https://script.google.com/macros/s/AKfycbyXAkLNRFITRdjv8r4kc9m2XvDyT0JHdssojB21GHOuk1vD9EEAyIsQLXxzPIv0a3qoew/exec";
   if(G&&SYNC_URL&&!/claude/.test(location.hostname)){
     fetch(SYNC_URL+"?g="+encodeURIComponent(G.code)).then(x=>x.json()).then(d=>{
       if(!d||!d.found)return;
